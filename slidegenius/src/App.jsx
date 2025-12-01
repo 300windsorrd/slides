@@ -65,9 +65,9 @@ function App() {
             <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-4 shadow-lg">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-emerald-200">Seed image</p>
-                  <h2 className="text-xl font-semibold mt-1">{seedImage ? 'Guiding image locked in' : 'No seed selected'}</h2>
-                  <p className="text-sm text-slate-200/80">Generate from your text, paste a URL, or upload a file.</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-emerald-200">Seed images</p>
+                  <h2 className="text-xl font-semibold mt-1">{seedImages.length ? 'Guiding images locked in' : 'No seeds selected'}</h2>
+                  <p className="text-sm text-slate-200/80">Generate from your text, paste URLs, or upload files.</p>
                 </div>
                 <button
                   className="rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-2 text-sm font-semibold shadow-lg shadow-blue-500/20 hover:scale-[1.01] transition"

@@ -14,7 +14,7 @@ const promptFields = [
     {
         key: 'slideVisualPrompt',
         label: 'Slide visual prompt',
-        helper: 'Builds per-slide image prompts. Placeholders: {{title}}, {{content}}, {{style}}, {{seedImage}}',
+        helper: 'Builds per-slide image prompts. Placeholders: {{title}}, {{content}}, {{style}}, {{seedImages}}',
     },
 ];
 

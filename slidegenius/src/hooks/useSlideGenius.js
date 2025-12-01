@@ -149,29 +149,34 @@ export const useSlideGenius = () => {
         const fileList = Array.isArray(files) ? files : files ? [files] : [];
         if (fileList.length === 0) return;
 
-        const uploads = await Promise.all(
-            fileList.map(
-                (file) =>
-                    new Promise((resolve, reject) => {
-                        const reader = new FileReader();
-                        reader.onload = () =>
-                            resolve({
-                                concept: file.name ? `Upload: ${file.name}` : 'Uploaded seed image',
-                                url: reader.result,
-                                source: 'upload',
-                            });
-                        reader.onerror = reject;
-                        reader.readAsDataURL(file);
-                    })
-            )
-        );
+        try {
+            const uploads = await Promise.all(
+                fileList.map(
+                    (file) =>
+                        new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () =>
+                                resolve({
+                                    concept: file.name ? `Upload: ${file.name}` : 'Uploaded seed image',
+                                    url: reader.result,
+                                    source: 'upload',
+                                });
+                            reader.onerror = reject;
+                            reader.readAsDataURL(file);
+                        })
+                )
+            );
 
-        setSeedImageOptions((prev) => {
-            const existingUrls = new Set(prev.map((option) => option.url));
-            const uniqueUploads = uploads.filter((upload) => !existingUrls.has(upload.url));
-            return [...uniqueUploads, ...prev];
-        });
-        setShowSeedImageSelection(true);
+            setSeedImageOptions((prev) => {
+                const existingUrls = new Set(prev.map((option) => option.url));
+                const uniqueUploads = uploads.filter((upload) => !existingUrls.has(upload.url));
+                return [...uniqueUploads, ...prev];
+            });
+            setShowSeedImageSelection(true);
+        } catch (error) {
+            console.error("Failed to read uploaded image:", error);
+            alert("We could not read one of those images. Please try again.");
+        }
     };
 
     /**
