@@ -43,8 +43,26 @@ function App() {
     closeSeedImageManager,
     addSeedImageFromUrl,
     addSeedImageFromFile,
+    nounSeeds,
+    nounExtractionError,
+    isExtractingNouns,
+    extractNounSeedsFromText,
+    updateNounSeedName,
+    updateNounSeedPrompt,
+    setNounSeedImageFromUrl,
+    setNounSeedImageFromFile,
+    regenerateNounSeedImage,
+    hydrateNounSeedImages,
+    nounImageOptions,
+    nounSearchStatus,
+    searchNounSeedImages,
   } = useSlideGenius();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [controlsCollapsed, setControlsCollapsed] = useState(false);
+
+  const sideGridTemplate = controlsCollapsed
+    ? 'xl:grid-cols-[320px_minmax(0,1fr)_180px] lg:grid-cols-[280px_minmax(0,1fr)_180px]'
+    : 'xl:grid-cols-[320px_minmax(0,1fr)_420px] lg:grid-cols-[280px_minmax(0,1fr)_360px]';
 
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans relative overflow-hidden">
@@ -103,7 +121,7 @@ function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-[320px_minmax(0,1fr)_420px] lg:grid-cols-[280px_minmax(0,1fr)_360px] gap-6 flex-1 min-h-[620px]">
+          <div className={`grid grid-cols-1 ${sideGridTemplate} gap-6 flex-1 min-h-[620px]`}>
             {/* Left Side: Slide Thumbnails */}
             <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-slate-900/80 via-slate-900/70 to-slate-950/80 shadow-2xl backdrop-blur-sm p-5 flex flex-col">
               <div className="flex items-center justify-between">
@@ -185,6 +203,8 @@ function App() {
               updatePromptTemplate={updatePromptTemplate}
               exportSlides={exportSlides}
               handleSeedImageManager={handleSeedImageManager}
+              isCollapsed={controlsCollapsed}
+              onToggleCollapse={() => setControlsCollapsed(!controlsCollapsed)}
             />
           </div>
         </div>
@@ -203,6 +223,19 @@ function App() {
           addSeedImageFromUrl={addSeedImageFromUrl}
           addSeedImageFromFile={addSeedImageFromFile}
           primarySeedImage={primarySeedImage}
+          nounSeeds={nounSeeds}
+          refreshNounSeeds={extractNounSeedsFromText}
+          isExtractingNouns={isExtractingNouns}
+          nounExtractionError={nounExtractionError}
+          onNounPromptChange={updateNounSeedPrompt}
+          onNounNameChange={updateNounSeedName}
+          onNounImageUrlChange={setNounSeedImageFromUrl}
+          onNounFileChange={setNounSeedImageFromFile}
+          onRegenerateNounImage={regenerateNounSeedImage}
+          onHydrateNouns={hydrateNounSeedImages}
+          nounImageOptions={nounImageOptions}
+          nounSearchStatus={nounSearchStatus}
+          onSearchNounImages={searchNounSeedImages}
         />
       </main>
     </div>

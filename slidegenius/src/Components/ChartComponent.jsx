@@ -1,6 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const ChartComponent = ({ config }) => {
+const ChartComponent = ({ config, className = 'w-full h-64' }) => {
     // A default config for demonstration if none is provided
     const defaultConfig = {
         data: [
@@ -16,7 +16,7 @@ const ChartComponent = ({ config }) => {
     const chartConfig = config || defaultConfig;
 
     return (
-        <div className="w-full h-64">
+        <div className={className}>
             <ResponsiveContainer>
                 <BarChart data={chartConfig.data}>
                     <CartesianGrid strokeDasharray="3 3" />

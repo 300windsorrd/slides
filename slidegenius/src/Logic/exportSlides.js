@@ -50,6 +50,7 @@ export const exportSlidesToPptx = async (slides = []) => {
   }
 
   const pptx = new PptxGenJS();
+  pptx.layout = "LAYOUT_16x9";
 
   for (let index = 0; index < slides.length; index += 1) {
     const slide = slides[index];

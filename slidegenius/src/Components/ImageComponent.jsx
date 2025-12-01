@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { generateImage } from '../Logic/ImageGenerator';
 
-const ImageComponent = ({ prompt, styleReference, seedImages = [], slideText = '' }) => {
+const ImageComponent = ({ prompt, styleReference, seedImages = [], slideText = '', className = 'w-full h-64' }) => {
     const [imageUrl, setImageUrl] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -26,7 +26,7 @@ const ImageComponent = ({ prompt, styleReference, seedImages = [], slideText = '
 
     if (isLoading) {
         return (
-            <div className="w-full h-64 bg-gray-800 rounded-md flex items-center justify-center">
+            <div className={`${className} bg-gray-800 rounded-md flex items-center justify-center`}>
                 <motion.div
                     className="w-full h-full bg-gray-700 rounded-md"
                     animate={{ opacity: [0.5, 1, 0.5] }}
@@ -38,14 +38,14 @@ const ImageComponent = ({ prompt, styleReference, seedImages = [], slideText = '
 
     if (!imageUrl) {
         return (
-            <div className="w-full h-64 bg-gray-800 rounded-md flex items-center justify-center">
+            <div className={`${className} bg-gray-800 rounded-md flex items-center justify-center`}>
                 <p>No image to display.</p>
             </div>
         );
     }
 
     return (
-        <div className="w-full h-64">
+        <div className={className}>
             <img 
                 src={imageUrl} 
                 alt={prompt} 

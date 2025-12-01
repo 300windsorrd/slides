@@ -1,5 +1,13 @@
 import { fillPrompt } from './promptTemplates';
 
+const escapeRegExp = (text = '') => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const nounMatchesText = (text = '', noun = '') => {
+    if (!text || !noun) return false;
+    const regex = new RegExp(`\\b${escapeRegExp(noun)}\\b`, 'i');
+    return regex.test(text);
+};
+
 const isDataHeavy = (text) => {
     // Placeholder for data detection logic.
     // In a real scenario, this would use regex, NLP, or a model to identify tables, stats, etc.
@@ -24,24 +32,38 @@ const generateChartConfig = (text) => {
     };
 };
 
-const generateVisualPrompt = (title, content, promptTemplate, styleReference, seedImages) => {
+const generateVisualPrompt = (title, content, promptTemplate, styleReference, seedImages, nounContext = []) => {
     // Creates a prompt for the image generator based on a configurable template.
     const template = promptTemplate
-        || 'Given the slide title "{{title}}", full slide text "{{content}}", presentation style "{{style}}", and these seed images "{{seedImages}}", generate a concise (<150 chars) background image prompt that stays faithful to the slide text.';
+        || 'Given the slide title "{{title}}", full slide text "{{content}}", presentation style "{{style}}", seed images "{{seedImages}}", and noun anchors "{{nounNotes}}", generate a concise (<150 chars) background image prompt that stays faithful to the slide text and keeps noun depictions consistent.';
 
-    const seedText = Array.isArray(seedImages) ? seedImages.join(', ') : (seedImages || '');
+    const nounImages = (nounContext || []).map((noun) => noun?.imageUrl).filter(Boolean);
+    const baseSeeds = Array.isArray(seedImages) ? seedImages : (seedImages ? [seedImages] : []);
+    const mergedSeeds = Array.from(new Set([...baseSeeds, ...nounImages])).filter(Boolean);
+
+    const seedText = mergedSeeds.join(', ');
     const slideText = [title, content].filter(Boolean).join(' | ');
+    const nounNotes = (nounContext || [])
+        .map((noun) => {
+            const label = noun?.noun || noun?.name || noun?.term || '';
+            const detail = noun?.prompt || noun?.description || '';
+            if (!label) return '';
+            return detail ? `${label}: ${detail}` : label;
+        })
+        .filter(Boolean)
+        .join(' | ');
 
     const promptText = fillPrompt(template, {
         title: title || '',
         content: slideText || '',
         style: styleReference || '',
         seedImages: seedText,
+        nounNotes,
     });
-    return { type: 'image', prompt: promptText };
+    return { type: 'image', prompt: promptText, nounNotes, seedImages: mergedSeeds };
 };
 
-const generateSlides = async (chunks, styleReference, promptTemplates, seedImages) => {
+const generateSlides = async (chunks, styleReference, promptTemplates, seedImages, nounSeeds = []) => {
     const slideObjects = [];
 
     for (const chunk of chunks) {
@@ -63,26 +85,32 @@ const generateSlides = async (chunks, styleReference, promptTemplates, seedImage
             }
         }
 
+        const slideTextForNouns = [title, content].filter(Boolean).join(' ');
+        const nounContext = (nounSeeds || []).filter((noun) => nounMatchesText(slideTextForNouns, noun?.noun || noun?.name || ''));
         let visual = null;
         if (chunk.isAnchor) {
             // Anchor chunks are meant to be visual anchors
             if (isDataHeavy(content)) {
                 visual = generateChartConfig(content);
             } else {
-                visual = generateVisualPrompt(title, content, promptTemplates?.slideVisualPrompt, styleReference, seedImages);
+                visual = generateVisualPrompt(title, content, promptTemplates?.slideVisualPrompt, styleReference, seedImages, nounContext);
                 visual.styleReference = styleReference;
             }
         } else {
             // For regular slides, generate a visual prompt from the title and content
-            visual = generateVisualPrompt(title, content, promptTemplates?.slideVisualPrompt, styleReference, seedImages);
+            visual = generateVisualPrompt(title, content, promptTemplates?.slideVisualPrompt, styleReference, seedImages, nounContext);
         }
+
+        const nounSeedImages = nounContext.map((noun) => noun.imageUrl).filter(Boolean);
+        const mergedSeeds = Array.from(new Set([...(seedImages || []), ...nounSeedImages])).filter(Boolean);
 
         slideObjects.push({
             id: `slide-${Date.now()}-${Math.random()}`,
             title,
             content,
             visual,
-            seedImages,
+            seedImages: mergedSeeds,
+            nounContext,
             fullText: [title, content].filter(Boolean).join('\n'),
         });
     }
